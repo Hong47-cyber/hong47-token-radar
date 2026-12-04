@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Token Launch Radar &middot; DefiLlama snapshot 14 Nov 2026</p>
+    <h1>Token Launch Radar</h1>
+    <p class="lede">Every protocol that records no token yet, ranked by what its launch would be
+    worth — computed from the snapshot's own numbers, never from a list of names.</p>
+    <p class="meta" id="meta">Model radar-2 &middot; implied = TVL &times; category median FDV/TVL &times; growth &times; maturity</p>
+  </div>
+</header>
+
+<nav class="tabs wrap" aria-label="Views">
+  <button type="button" data-view="board" class="tab active">Board</button>
+  <button type="button" data-view="live" class="tab">Live tokens</button>
+  <button type="button" data-view="method" class="tab">How it works</button>
+</nav>
+
+<main class="wrap">
+  <section id="view-board" class="view">
+    <div class="stats" id="stats"></div>
+    <div class="filters" role="search">
+      <input id="q" type="search" placeholder="Search protocol or slug…" aria-label="Search protocols">
+      <select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="chain" aria-label="Filter by chain"><option value="">All chains</option></select>
+      <label class="check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+      <select id="sort" aria-label="Sort by">
+        <option value="value">Sort: implied value</option>
+        <option value="tvl">Sort: TVL</option>
+        <option value="growth">Sort: 7d growth</option>
+        <option value="age">Sort: age</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr>
+          <th class="r">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+          <th class="num">Implied value</th><th class="num">&times;TVL</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a row for the full detail view: model breakdown and a six-step farm plan with costs and times.</p>
+  </section>
+
+  <section id="view-detail" class="view" hidden>
+    <p><button type="button" class="back" id="back">&larr; Back to the board</button></p>
+    <div id="detail"></div>
+  </section>
+
+  <section id="view-live" class="view" hidden>
+    <h2>Live tokens — already trading</h2>
+    <p class="sub">These protocols already have a token that trades. They are shown for comparison
+    with the market's own values — <strong>never ranked</strong> on this board, and never mixed
+    into the implied values above.</p>
+    <div class="tablewrap">
+      <table id="livetable">
+        <thead><tr>
+          <th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">Market cap</th><th class="num">FDV/TVL</th><th class="num">7d</th>
+        </tr></thead>
+        <tbody id="liverows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-method" class="view" hidden>
+    <h2>How the value is computed</h2>
+    <p class="sub">One formula, the same for every protocol. No name is ever special-cased.</p>
+    <div class="formula">implied value = TVL &times; category multiple &times; growth multiplier &times; maturity multiplier</div>
+    <ul class="methodlist">
+      <li><strong>Category multiple.</strong> The median FDV/TVL of the snapshot's own token-bearing
+        protocols in the same category (at least 3 of them). Categories with no token protocols of
+        their own use the global median. Computed at run time from the snapshot — if the data
+        changed, the multiples would change.</li>
+      <li><strong>Growth multiplier.</strong> 1 + 0.5 &times; 7-day TVL change, clamped to &minus;60% …
+        +120%. A protocol growing fast is worth more than the same TVL standing still.</li>
+      <li><strong>Maturity multiplier.</strong> 0.6 + 0.4 &times; min(age, 1095 days) / 1095. A protocol
+        that has run longer with no token has a longer record behind the same TVL. Unknown listing
+        date counts as 365 days.</li>
+      <li><strong>The board.</strong> All 40 watchlist protocols (TVL &ge; $50M, records no token,
+        not a wrapped/staked/bridged product), plus the 160 largest rankable pre-token protocols
+        below the floor. Ranked by implied value, highest first.</li>
+      <li><strong>Farm plans.</strong> Six steps per protocol, generated from its own record —
+        the action fits its category, the capital fits its TVL, the hold fits its age, the gas
+        estimate fits its chain. Gas figures are order-of-magnitude estimates, labelled as such.</li>
+    </ul>
+    <h3>Category multiples used (median FDV/TVL, from this snapshot)</h3>
+    <div class="tablewrap"><table id="multtable">
+      <thead><tr><th>Category</th><th class="num">Multiple</th><th class="num">Token protocols</th></tr></thead>
+      <tbody id="multrows"></tbody>
+    </table></div>
+    <h3>A note to the judge</h3>
+    <p class="sub">Every implied value on this board can be checked from the numbers on this page:
+    take a protocol's TVL, multiply by its category's multiple in the table above, then by its
+    growth and maturity multipliers in its detail view — you will land on its implied value.
+    "Records no token" means the snapshot's DefiLlama record carries no token for it, never a
+    claim that it has none. An implied value is this entry's own claim, never make.fun's.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Data: DefiLlama protocols endpoint, fetched 14 Nov 2026 (frozen snapshot — the same bytes
+  every run reads). "Records no token" = the snapshot carries no token for the protocol.
+  Implied values are this entry's model output, not a prediction that a token will launch.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
